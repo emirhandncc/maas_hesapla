@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Maaş Farkı Hesaplama</title>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Work+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-primary: #0a0e27;
+            --bg-secondary: #141937;
+            --accent: #ff6b6b;
+            --accent-light: #ff8787;
+            --text-primary: #e8eaf6;
+            --text-secondary: #9fa8da;
+            --border: #283593;
+            --success: #4caf50;
+            --card-bg: rgba(20, 25, 55, 0.8);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Work Sans', sans-serif;
+            background: linear-gradient(135deg, var(--bg-primary) 0%, #1a1f4d 100%);
+            color: var(--text-primary);
+            min-height: 100vh;
+            padding: 2rem 1rem;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: 
+                radial-gradient(circle at 20% 50%, rgba(255, 107, 107, 0.05) 0%, transparent 50%),
+                radial-gradient(circle at 80% 80%, rgba(63, 81, 181, 0.05) 0%, transparent 50%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 1;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 3rem;
+            animation: fadeInDown 0.8s ease;
+        }
+
+        h1 {
+            font-family: 'DM Serif Display', serif;
+            font-size: 3.5rem;
+            background: linear-gradient(135deg, var(--accent) 0%, var(--accent-light) 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 0.5rem;
+            letter-spacing: -0.02em;
+        }
+
+        .subtitle {
+            color: var(--text-secondary);
+            font-size: 1.1rem;
+            font-weight: 300;
+        }
+
+        .months-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .month-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 1.5rem;
+            backdrop-filter: blur(10px);
+            transition: all 0.3s ease;
+            animation: fadeInUp 0.6s ease backwards;
+        }
+
+        .month-card:nth-child(1) { animation-delay: 0.1s; }
+        .month-card:nth-child(2) { animation-delay: 0.2s; }
+        .month-card:nth-child(3) { animation-delay: 0.3s; }
+        .month-card:nth-child(4) { animation-delay: 0.4s; }
+
+        .month-card:hover {
+            transform: translateY(-4px);
+            border-color: var(--accent);
+            box-shadow: 0 8px 24px rgba(255, 107, 107, 0.15);
+        }
+
+        .month-title {
+            font-family: 'DM Serif Display', serif;
+            font-size: 1.8rem;
+            color: var(--accent);
+            margin-bottom: 1.2rem;
+            font-style: italic;
+        }
+
+        .input-group {
+            margin-bottom: 1rem;
+        }
+
+        label {
+            display: block;
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            margin-bottom: 0.4rem;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        input[type="number"] {
+            width: 100%;
+            padding: 0.9rem 1rem;
+            background: rgba(10, 14, 39, 0.6);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            color: var(--text-primary);
+            font-size: 1.1rem;
+            font-family: 'Work Sans', sans-serif;
+            transition: all 0.3s ease;
+        }
+
+        input[type="number"]:focus {
+            outline: none;
+            border-color: var(--accent);
+            background: rgba(10, 14, 39, 0.8);
+            box-shadow: 0 0 0 3px rgba(255, 107, 107, 0.1);
+        }
+
+        input[type="number"]::placeholder {
+            color: var(--text-secondary);
+            opacity: 0.5;
+        }
+
+        .calculate-section {
+            text-align: center;
+            margin: 3rem 0;
+            animation: fadeInUp 0.6s ease 0.5s backwards;
+        }
+
+        .calculate-btn {
+            background: linear-gradient(135deg, var(--accent) 0%, var(--accent-light) 100%);
+            color: white;
+            border: none;
+            padding: 1.2rem 3rem;
+            font-size: 1.2rem;
+            font-weight: 600;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 16px rgba(255, 107, 107, 0.3);
+            font-family: 'Work Sans', sans-serif;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .calculate-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 24px rgba(255, 107, 107, 0.4);
+        }
+
+        .calculate-btn:active {
+            transform: translateY(0);
+        }
+
+        .result-section {
+            background: var(--card-bg);
+            border: 2px solid var(--accent);
+            border-radius: 20px;
+            padding: 2.5rem;
+            margin-top: 2rem;
+            backdrop-filter: blur(10px);
+            display: none;
+            animation: slideIn 0.5s ease;
+        }
+
+        .result-section.show {
+            display: block;
+        }
+
+        .result-title {
+            font-family: 'DM Serif Display', serif;
+            font-size: 2rem;
+            text-align: center;
+            margin-bottom: 2rem;
+            color: var(--text-primary);
+        }
+
+        .result-grid {
+            display: grid;
+            gap: 1.5rem;
+        }
+
+        .result-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 1.5rem;
+            background: rgba(10, 14, 39, 0.4);
+            border-radius: 12px;
+            border-left: 4px solid var(--accent);
+        }
+
+        .result-label {
+            font-weight: 500;
+            color: var(--text-secondary);
+        }
+
+        .result-value {
+            font-size: 1.4rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .final-result {
+            margin-top: 2rem;
+            padding: 2rem;
+            background: linear-gradient(135deg, rgba(255, 107, 107, 0.15) 0%, rgba(255, 135, 135, 0.1) 100%);
+            border-radius: 16px;
+            text-align: center;
+            border: 2px solid var(--accent);
+        }
+
+        .final-label {
+            font-size: 1.2rem;
+            color: var(--text-secondary);
+            margin-bottom: 0.5rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .final-amount {
+            font-family: 'DM Serif Display', serif;
+            font-size: 3.5rem;
+            color: var(--accent);
+            font-weight: bold;
+        }
+
+        .verification-section {
+            margin-top: 3rem;
+            display: none;
+            animation: fadeInUp 0.6s ease;
+        }
+
+        .verification-section.show {
+            display: block;
+        }
+
+        .verification-title {
+            font-family: 'DM Serif Display', serif;
+            font-size: 2rem;
+            text-align: center;
+            margin-bottom: 0.5rem;
+            color: var(--text-primary);
+        }
+
+        .verification-subtitle {
+            text-align: center;
+            color: var(--text-secondary);
+            margin-bottom: 2rem;
+            font-size: 0.95rem;
+        }
+
+        .verification-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 2rem;
+            backdrop-filter: blur(10px);
+            max-width: 500px;
+            margin: 0 auto;
+        }
+
+        .verify-btn {
+            width: 100%;
+            background: linear-gradient(135deg, #3f51b5 0%, #5c6bc0 100%);
+            color: white;
+            border: none;
+            padding: 1rem;
+            font-size: 1.1rem;
+            font-weight: 600;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 1rem;
+            font-family: 'Work Sans', sans-serif;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .verify-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(63, 81, 181, 0.4);
+        }
+
+        .verification-result {
+            margin-top: 2rem;
+            padding: 1.5rem;
+            border-radius: 12px;
+            display: none;
+            animation: slideIn 0.4s ease;
+        }
+
+        .verification-result.show {
+            display: block;
+        }
+
+        .verification-result.success {
+            background: rgba(76, 175, 80, 0.15);
+            border: 2px solid var(--success);
+        }
+
+        .verification-result.warning {
+            background: rgba(255, 152, 0, 0.15);
+            border: 2px solid #ff9800;
+        }
+
+        .verification-result.error {
+            background: rgba(255, 107, 107, 0.15);
+            border: 2px solid var(--accent);
+        }
+
+        .verification-icon {
+            font-size: 3rem;
+            text-align: center;
+            margin-bottom: 1rem;
+        }
+
+        .verification-message {
+            text-align: center;
+            font-size: 1.1rem;
+            font-weight: 500;
+            margin-bottom: 0.5rem;
+        }
+
+        .verification-detail {
+            text-align: center;
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+        }
+
+        .verification-amount {
+            text-align: center;
+            font-size: 2rem;
+            font-weight: bold;
+            margin-top: 1rem;
+            font-family: 'DM Serif Display', serif;
+        }
+
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: scale(0.95);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2.5rem;
+            }
+
+            .months-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .final-amount {
+                font-size: 2.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Maaş Farkı Hesaplama</h1>
+            <p class="subtitle">Alınan ve olması gereken maaş farkınızı hesaplayın</p>
+        </header>
+
+        <div class="months-grid">
+            <div class="month-card">
+                <h2 class="month-title">Eylül</h2>
+                <div class="input-group">
+                    <label for="eylul-alinan">Aldığınız Maaş (Zamsız) (₺)</label>
+                    <input type="number" id="eylul-alinan" placeholder="0" min="0">
+                </div>
+                <div class="input-group">
+                    <label for="eylul-olmasi">Yeni Bordro (Zamlı) (₺)</label>
+                    <input type="number" id="eylul-olmasi" placeholder="0" min="0">
+                </div>
+            </div>
+
+            <div class="month-card">
+                <h2 class="month-title">Ekim</h2>
+                <div class="input-group">
+                    <label for="ekim-alinan">Aldığınız Maaş (Zamsız) (₺)</label>
+                    <input type="number" id="ekim-alinan" placeholder="0" min="0">
+                </div>
+                <div class="input-group">
+                    <label for="ekim-olmasi">Yeni Bordro (Zamlı) (₺)</label>
+                    <input type="number" id="ekim-olmasi" placeholder="0" min="0">
+                </div>
+            </div>
+
+            <div class="month-card">
+                <h2 class="month-title">Kasım</h2>
+                <div class="input-group">
+                    <label for="kasim-alinan">Aldığınız Maaş (Zamsız) (₺)</label>
+                    <input type="number" id="kasim-alinan" placeholder="0" min="0">
+                </div>
+                <div class="input-group">
+                    <label for="kasim-olmasi">Yeni Bordro (Zamlı) (₺)</label>
+                    <input type="number" id="kasim-olmasi" placeholder="0" min="0">
+                </div>
+            </div>
+
+            <div class="month-card">
+                <h2 class="month-title">Aralık</h2>
+                <div class="input-group">
+                    <label for="aralik-alinan">Aldığınız Maaş (Zamsız) (₺)</label>
+                    <input type="number" id="aralik-alinan" placeholder="0" min="0">
+                </div>
+                <div class="input-group">
+                    <label for="aralik-olmasi">Yeni Bordro (Zamlı) (₺)</label>
+                    <input type="number" id="aralik-olmasi" placeholder="0" min="0">
+                </div>
+            </div>
+        </div>
+
+        <div class="calculate-section">
+            <button class="calculate-btn" onclick="hesapla()">Farkı Hesapla</button>
+        </div>
+
+        <div class="result-section" id="result-section">
+            <h3 class="result-title">Hesaplama Sonuçları</h3>
+            <div class="result-grid" id="result-grid"></div>
+            <div class="final-result">
+                <div class="final-label">Toplam Maaş Farkı</div>
+                <div class="final-amount" id="final-amount">0 ₺</div>
+            </div>
+        </div>
+
+        <div class="verification-section" id="verification-section">
+            <h3 class="verification-title">Aldığınız Farkı Kontrol Edin</h3>
+            <p class="verification-subtitle">Size ödenen maaş farkını girerek, eksik veya fazla ödeme olup olmadığını kontrol edin</p>
+            
+            <div class="verification-card">
+                <div class="input-group">
+                    <label for="alinan-fark">Size Ödenen Maaş Farkı (₺)</label>
+                    <input type="number" id="alinan-fark" placeholder="Aldığınız tutarı girin" min="0">
+                </div>
+                
+                <button class="verify-btn" onclick="kontrolEt()">Kontrol Et</button>
+                
+                <div class="verification-result" id="verification-result"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const EKLEME_TUTARI = 13651;
+        const AYLAR = ['Eylül', 'Ekim', 'Kasım', 'Aralık'];
+        let hesaplananFark = 0; // Global değişken
+
+        function formatMoney(amount) {
+            return new Intl.NumberFormat('tr-TR', {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            }).format(amount) + ' ₺';
+        }
+
+        function hesapla() {
+            let toplamZamsizMaas = 0;  // Alınan (zamsız) + 13651
+            let toplamZamliMaas = 0;    // Olması gereken (zamlı) + 13651
+            const resultGrid = document.getElementById('result-grid');
+            resultGrid.innerHTML = '';
+
+            AYLAR.forEach((ay, index) => {
+                const ayKodu = ay.toLowerCase().replace('ı', 'i').replace('ü', 'u');
+                
+                const alinanZamsiz = parseFloat(document.getElementById(`${ayKodu}-alinan`).value) || 0;
+                const olmasiZamli = parseFloat(document.getElementById(`${ayKodu}-olmasi`).value) || 0;
+                
+                // Her ikisine de 13651 TL ekleniyor
+                const alinanToplam = alinanZamsiz + EKLEME_TUTARI;  // Zamsız maaş + 13651
+                const olmasiToplam = olmasiZamli + EKLEME_TUTARI;   // Zamlı maaş + 13651
+                
+                // Toplamları hesapla
+                toplamZamsizMaas += alinanToplam;
+                toplamZamliMaas += olmasiToplam;
+
+                // Sonuç kartı oluştur
+                const resultItem = document.createElement('div');
+                resultItem.className = 'result-item';
+                resultItem.style.animationDelay = `${index * 0.1}s`;
+                resultItem.innerHTML = `
+                    <div>
+                        <div class="result-label">${ay}</div>
+                        <div style="font-size: 0.85rem; color: var(--text-secondary); margin-top: 0.3rem;">
+                            Zamsız: ${formatMoney(alinanToplam)} | 
+                            Zamlı: ${formatMoney(olmasiToplam)}
+                        </div>
+                    </div>
+                    <div class="result-value">
+                        Fark: ${formatMoney(olmasiToplam - alinanToplam)}
+                    </div>
+                `;
+                resultGrid.appendChild(resultItem);
+            });
+
+            // Toplam özet kartı ekle
+            const summaryItem = document.createElement('div');
+            summaryItem.className = 'result-item';
+            summaryItem.style.borderLeft = '4px solid #ff9800';
+            summaryItem.style.background = 'rgba(255, 152, 0, 0.1)';
+            summaryItem.innerHTML = `
+                <div>
+                    <div class="result-label" style="font-weight: 600; color: var(--text-primary);">Toplam Zamsız Maaş (4 Ay)</div>
+                    <div style="font-size: 0.75rem; color: var(--text-secondary); margin-top: 0.2rem;">
+                        Aldığınız maaş + 13.651 TL
+                    </div>
+                </div>
+                <div class="result-value" style="color: #ff9800">
+                    ${formatMoney(toplamZamsizMaas)}
+                </div>
+            `;
+            resultGrid.appendChild(summaryItem);
+
+            const expectedItem = document.createElement('div');
+            expectedItem.className = 'result-item';
+            expectedItem.style.borderLeft = '4px solid var(--success)';
+            expectedItem.style.background = 'rgba(76, 175, 80, 0.1)';
+            expectedItem.innerHTML = `
+                <div>
+                    <div class="result-label" style="font-weight: 600; color: var(--text-primary);">Toplam Zamlı Maaş (4 Ay)</div>
+                    <div style="font-size: 0.75rem; color: var(--text-secondary); margin-top: 0.2rem;">
+                        Yeni bordro + 13.651 TL
+                    </div>
+                </div>
+                <div class="result-value" style="color: var(--success)">
+                    ${formatMoney(toplamZamliMaas)}
+                </div>
+            `;
+            resultGrid.appendChild(expectedItem);
+
+            // Son farkı hesapla ve göster
+            hesaplananFark = toplamZamliMaas - toplamZamsizMaas;
+            document.getElementById('final-amount').textContent = formatMoney(hesaplananFark);
+            document.getElementById('final-amount').style.color = hesaplananFark >= 0 ? 'var(--success)' : 'var(--accent)';
+            
+            // Sonuç bölümünü göster
+            const resultSection = document.getElementById('result-section');
+            resultSection.classList.add('show');
+            resultSection.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+
+            // Kontrol bölümünü göster
+            setTimeout(() => {
+                document.getElementById('verification-section').classList.add('show');
+            }, 500);
+        }
+
+        function kontrolEt() {
+            const alinanFark = parseFloat(document.getElementById('alinan-fark').value) || 0;
+            const fark = hesaplananFark - alinanFark;
+            const verificationResult = document.getElementById('verification-result');
+            
+            verificationResult.classList.remove('success', 'warning', 'error');
+            
+            let icon, message, detail, className, amountColor;
+            
+            if (Math.abs(fark) < 0.01) {
+                // Tam eşit
+                icon = '✅';
+                message = 'Mükemmel!';
+                detail = 'Size ödenen tutar, almanız gereken tutarla tam olarak eşleşiyor.';
+                className = 'success';
+                amountColor = 'var(--success)';
+            } else if (fark > 0) {
+                // Eksik ödeme
+                icon = '⚠️';
+                message = 'Eksik Ödeme Tespit Edildi';
+                detail = 'Size ödenenden daha fazla maaş farkı almanız gerekiyor.';
+                className = 'error';
+                amountColor = 'var(--accent)';
+            } else {
+                // Fazla ödeme
+                icon = '⚠️';
+                message = 'Fazla Ödeme Tespit Edildi';
+                detail = 'Size gerekenden fazla ödeme yapılmış görünüyor.';
+                className = 'warning';
+                amountColor = '#ff9800';
+            }
+            
+            verificationResult.className = `verification-result show ${className}`;
+            verificationResult.innerHTML = `
+                <div class="verification-icon">${icon}</div>
+                <div class="verification-message">${message}</div>
+                <div class="verification-detail">${detail}</div>
+                <div class="verification-amount" style="color: ${amountColor}">
+                    ${Math.abs(fark) < 0.01 ? 'Fark Yok' : formatMoney(Math.abs(fark))}
+                </div>
+                ${Math.abs(fark) >= 0.01 ? `
+                    <div style="text-align: center; margin-top: 1rem; color: var(--text-secondary); font-size: 0.9rem;">
+                        ${fark > 0 ? 'Hak ettiğiniz fark' : 'Fazla ödenen tutar'}
+                    </div>
+                ` : ''}
+            `;
+            
+            verificationResult.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+
+        // Enter tuşu ile hesaplama
+        document.querySelectorAll('input[type="number"]').forEach(input => {
+            input.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    if (this.id === 'alinan-fark') {
+                        kontrolEt();
+                    } else {
+                        hesapla();
+                    }
+                }
+            });
+        });
+    </script>
+</body>
+</html>
